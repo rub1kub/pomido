@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf9f5" />
+    <meta
+      name="description"
+      content="Личный список задач с маленьким 3D-помидором. Дела сохраняются в вашем браузере."
+    />
+    <meta property="og:title" content="Помидо — список задач" />
+    <meta
+      property="og:description"
+      content="Добавляйте дела, отмечайте готовые и празднуйте маленькие победы с Помидо."
+    />
+    <meta property="og:image" content="https://rub1kub.ru/pomido/preview.png" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./pomido.svg" />
+    <title>Помидо — Мои задачи</title>
+    <script>
+      try {
+        if (localStorage.getItem('pomido.theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="./pomido.svg" alt="" width="40" height="40" />Помидо</div>
+      <div class="settings">
+        <button
+          type="button"
+          class="icon"
+          id="sound"
+          aria-label="Звук"
+          aria-pressed="false"
+          title="Включить звук"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 9.5q0-.7.8-.7h3.5L12 5q1-.8 1 .55v12.9q0 1.35-1 .55l-4.7-3.8H3.8q-.8 0-.8-.7z"
+            />
+            <path class="off" d="m17.5 10 4 4m0-4-4 4" />
+            <path class="on" d="M16.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon"
+          id="theme"
+          aria-label="Тёмная тема"
+          aria-pressed="false"
+          title="Включить тёмную тему"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="off" d="M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 9.9 10Z" />
+            <g class="on">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"
+              />
+            </g>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="stage">
+        <div class="scene">
+          <div class="speech" aria-hidden="true"><span id="words">Всё получится!</span></div>
+          <div class="floor"></div>
+          <button type="button" id="friend" aria-label="Поиграть с Помидо">
+            <img id="poster" src="./tomato.webp" alt="" width="1000" height="1000" />
+            <canvas aria-hidden="true" width="600" height="600"></canvas>
+          </button>
+          <svg class="rays" viewBox="0 0 54 54" aria-hidden="true">
+            <path d="M10 22Q12 14 11 6M22 30Q29 19 36 15M30 43Q38 39 48 40" />
+          </svg>
+          <div class="effects" aria-hidden="true"></div>
+        </div>
+      </div>
+      <section aria-labelledby="heading">
+        <div class="topline">
+          <h1 id="heading">Мои задачи</h1>
+          <div id="progress" role="status">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="13" />
+              <circle id="arc" cx="16" cy="16" r="13" pathLength="100" />
+            </svg>
+            <span id="counter"></span>
+          </div>
+        </div>
+        <form id="create" autocomplete="off">
+          <input
+            id="title"
+            type="text"
+            name="title"
+            aria-label="Новая задача"
+            placeholder="Добавить задачу"
+            maxlength="180"
+            enterkeyhint="done"
+          />
+          <button type="submit" class="icon" aria-label="Добавить задачу">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
+          </button>
+        </form>
+        <ul id="tasks" aria-label="Задачи"></ul>
+        <p id="warning" role="alert" hidden></p>
+      </section>
+    </main>
+    <div id="toast" hidden>
+      <span role="status">Задача удалена</span>
+      <button id="undo">Отменить</button>
+    </div>
+    <template id="row">
+      <li>
+        <button class="task" type="button" role="checkbox" aria-checked="false">
+          <span class="box" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="m4.5 10 3.8 3.8 7.5-8" pathLength="1" /></svg>
+          </span>
+          <span class="label"><span></span></span>
+        </button>
+        <button class="icon delete" type="button" title="Удалить">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3.5 6.5h17M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9.5.5.9 12a2.1 2.1 0 0 0 2.1 2h7a2.1 2.1 0 0 0 2.1-2l.9-12M10 10v7m4-7v7"
+            />
+          </svg>
+        </button>
+      </li>
+    </template>
+  </body>
+</html>
